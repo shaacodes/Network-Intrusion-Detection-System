@@ -1,0 +1,15 @@
+pip install jinja2 
+pip install scapy
+
+to start the system see this.                                                                                                                                                                                                                                         
+┌──(root㉿kali)-[/home/shalom/Desktop/ids]
+└─# python3 -m venv venv
+                                                                                                                                                                                                                                            
+┌──(root㉿kali)-[/home/shalom/Desktop/ids]
+└─# source venv/bin/activate
+                                                                                                                                                                                                                                            
+┌──(venv)─(root㉿kali)-[/home/shalom/Desktop/ids]
+└─# uvicorn main:app --reload
+
+
+

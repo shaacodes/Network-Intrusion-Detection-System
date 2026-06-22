@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Smart Detection | User Management</title>
+<link rel="stylesheet" href="css/acc.css">
+    
+</head>
+<body>
+<div class="wrap">
+    <aside class="sidebar" id="sidebar">
+        <div class="logo-area">
+            <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg></div>
+            <div><div class="logo-text">Smart Detection</div><div class="logo-sub">User Management</div></div>
+        </div>
+        <nav class="nav">
+            <a href="index.html">
+            <div class="nav-item" data-view="dashboard">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+                Dashboard 
+            </div>
+            </a>
+            <a href="monitoring.html">
+            <div class="nav-item" data-view="monitoring">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 6h-7.59l3.29-3.29L16 2l-4 4-4-4-.71.71L10.59 6H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"/></svg>
+                Monitoring
+            </div>
+            </a>
+            <a href="alerts.html">
+            <div class="nav-item" data-view="alerts">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.93 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+                Alerts
+            </div>
+            </a>
+        </nav>
+    </aside>
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <div class="hamburger-icon" id="hamburgerBtn"><span></span><span></span><span></span></div>
+                <div class="fullscreen-icon" id="fullscreenBtn">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke="currentColor" fill="none"/>
+                    </svg>
+                </div>
+                <span style="font-size: 12px; background: #eef2ff; padding: 4px 12px; border-radius: 20px;" id="pageIndicator">👥 User Management</span>
+            </div>
+            <div class="topbar-right">
+                <div class="profile-dropdown-container">
+                    <div class="topbar-avatar" id="profileAvatar">
+                        <svg class="avatar-svg" viewBox="0 0 24 24" fill="#4f46e5"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                    </div>
+                    <div class="dropdown-menu" id="profileDropdown">
+                        <div class="dropdown-item" id="profileMenuItem">👤 My Profile</div>
+                        <div class="dropdown-item" id="settingsMenuItem">⚙️<a href="account.html"> Account Settings</a> </div>
+                        <div class="dropdown-divider"></div>
+                        <div class="dropdown-item" id="logoutDropdown">🚪 Logout</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="content" id="dynamicContent">
+            <!-- DASHBOARD PAGE -->
+            <div id="dashboardPage" class="page">
+                <div class="dashboard-cards">
+                    <div class="dashboard-card">
+                        <h4>👥 Total Users</h4>
+                        <div class="number" id="dashboardTotalUsers">0</div>
+                        <div class="trend">↑ Active directory sync</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h4>👑 Administrators</h4>
+                        <div class="number" id="dashboardAdmins">0</div>
+                        <div class="trend">🔐 Privileged access</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h4>📊 Security Analysts</h4>
+                        <div class="number" id="dashboardAnalysts">0</div>
+                        <div class="trend">📈 Monitoring threats</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h4>✅ System Health</h4>
+                        <div class="number">98%</div>
+                        <div class="trend">🟢 All systems operational</div>
+                    </div>
+                </div>
+                <div class="traffic-table-container">
+                    <div class="table-header">
+                        <h3>📋 Recent Activity</h3>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>Time</th><th>Action</th><th>User</th><th>Status</th></tr></thead>
+                            <tbody id="activityLog">
+                                <tr><td colspan="4" style="text-align:center; padding:40px;">Loading activity...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MONITORING PAGE -->
+            <div id="monitoringPage" class="page">
+                <div class="control-panel">
+                    <div class="panel-title"><span>🎮 Network Monitoring</span></div>
+                    <div class="input-group">
+                        <div class="input-field"><label>Start IP</label><input type="text" id="startIp" value="192.168.1.1"></div>
+                        <div class="input-field"><label>End IP</label><input type="text" id="endIp" value="192.168.1.255"></div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="startDetectionBtn">▶️ Start Detection</button>
+                        <button class="btn btn-danger" id="stopDetectionBtn">⏹️ Stop Detection</button>
+                    </div>
+                    <div class="traffic-table-container">
+                        <div class="table-header"><h3>📋 Live Traffic</h3></div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead><tr><th>Time</th><th>Source IP</th><th>Status</th></tr></thead>
+                                <tbody><tr class="empty-row"><td colspan="3">Monitoring stopped. Click Start Detection.</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- USER MANAGEMENT PAGE -->
+            <div id="usersPage" class="page active-page">
+                <div class="traffic-table-container">
+                    <div class="table-header">
+                        <h3>👥 User Management</h3>
+                        <button class="btn btn-primary" id="addUserBtn">➕ Add User</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="usersTable">
+                            <thead>
+                                <tr><th>Username</th><th>Email</th><th>Role</th><th>Created Date</th><th>Action</th></tr>
+                            </thead>
+                            <tbody id="usersTableBody"></tbody>
+                    </div>
+                    <div class="stats-bar">
+                        <span>👥 Total Users: <strong id="totalUsersCount">0</strong></span>
+                        <span>🛡️ Admins: <strong id="adminCount">0</strong> | 📊 Analysts: <strong id="analystCount">0</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REPORTS PAGE -->
+            <div id="reportsPage" class="page">
+                <div class="traffic-table-container">
+                    <div class="table-header"><h3>📊 System Reports</h3></div>
+                    <div class="table-wrapper" style="padding: 24px;">
+                        <div id="reportStats"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ADD USER MODAL -->
+<div id="userModal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>➕ Add New User</h3>
+            <button class="modal-close" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>Username *</label>
+                <input type="text" id="userUsername" placeholder="johndoe" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>Email *</label>
+                <input type="email" id="userEmail" placeholder="john@example.com" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>Password *</label>
+                <input type="password" id="userPassword" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+                <label>Role *</label>
+                <select id="userRole">
+                    <option value="Analyst">Analyst</option>
+                    <option value="Admin">Admin</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+            <button class="btn btn-success" id="saveUserBtn">💾 Save User</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // User data storage
+    let users = [
+        { id: 1, username: 'admin_user', email: 'admin@smartdetection.com', role: 'Admin', createdDate: '2025-01-15 09:30' },
+        { id: 2, username: 'analyst_john', email: 'john.doe@smartdetection.com', role: 'Analyst', createdDate: '2025-02-20 14:15' },
+        { id: 3, username: 'sec_analyst', email: 'security@smartdetection.com', role: 'Analyst', createdDate: '2025-03-10 11:45' }
+    ];
+    let nextUserId = 4;
+    let activityLog = [];
+
+    const getFormattedDate = () => {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    };
+
+    const addActivity = (action, username) => {
+        activityLog.unshift({ time: getFormattedDate(), action: action, user: username });
+        if (activityLog.length > 10) activityLog.pop();
+        updateDashboard();
+    };
+
+    const updateDashboard = () => {
+        const adminCount = users.filter(u => u.role === 'Admin').length;
+        const analystCount = users.filter(u => u.role === 'Analyst').length;
+        
+        document.getElementById('dashboardTotalUsers').innerText = users.length;
+        document.getElementById('dashboardAdmins').innerText = adminCount;
+        document.getElementById('dashboardAnalysts').innerText = analystCount;
+        
+        const activityBody = document.getElementById('activityLog');
+        if (activityLog.length === 0) {
+            activityBody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:40px;">No recent activity</td></tr>';
+        } else {
+            activityBody.innerHTML = activityLog.slice(0, 8).map(log => 
+                `<tr><td style="white-space:nowrap">${log.time}</td><td>${log.action}</td><td><strong>${log.user}</strong></td><td><span class="badge badge-admin">✅ Success</span></td></tr>`
+            ).join('');
+        }
+    };
+
+    const renderUsersTable = () => {
+        const tbody = document.getElementById('usersTableBody');
+        if (!tbody) return;
+        
+        if (users.length === 0) {
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No users found. Click "Add User" to create one.</td>';
+            document.getElementById('totalUsersCount').innerText = '0';
+            document.getElementById('adminCount').innerText = '0';
+            document.getElementById('analystCount').innerText = '0';
+            updateDashboard();
+            return;
+        }
+        
+        let adminCount = 0, analystCount = 0;
+        tbody.innerHTML = '';
+        
+        users.forEach(user => {
+            if (user.role === 'Admin') adminCount++;
+            else analystCount++;
+            const roleBadge = user.role === 'Admin' ? '<span class="badge badge-admin">👑 Admin</span>' : '<span class="badge badge-analyst">📊 Analyst</span>';
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><strong>${escapeHtml(user.username)}</strong></td>
+                <td>${escapeHtml(user.email)}</td>
+                <td>${roleBadge}</td>
+                <td style="white-space: nowrap;">${user.createdDate}</td>
+                <td><button class="action-btn action-delete" data-id="${user.id}">❌ Delete</button></td>
+            `;
+            tbody.appendChild(row);
+        });
+        
+        document.getElementById('totalUsersCount').innerText = users.length;
+        document.getElementById('adminCount').innerText = adminCount;
+        document.getElementById('analystCount').innerText = analystCount;
+        
+        const reportDiv = document.getElementById('reportStats');
+        if (reportDiv) {
+            reportDiv.innerHTML = `
+                <p><strong>📊 User Management Summary</strong></p>
+                <p>👥 Total Registered Users: ${users.length}</p>
+                <p>👑 Administrators: ${adminCount}</p>
+                <p>📊 Security Analysts: ${analystCount}</p>
+                <hr style="margin: 16px 0; border-color: #e5e7eb;">
+                <p>✅ User management system active.</p>
+                <p>📅 Last updated: ${getFormattedDate()}</p>
+            `;
+        }
+        
+        updateDashboard();
+        
+        document.querySelectorAll('.action-delete').forEach(btn => {
+            btn.removeEventListener('click', handleDelete);
+            btn.addEventListener('click', handleDelete);
+        });
+    };
+    
+    const escapeHtml = (str) => str ? str.replace(/[&<>]/g, function(m) { return m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;'; }) : '';
+    
+    const handleDelete = (e) => {
+        const userId = parseInt(e.currentTarget.getAttribute('data-id'));
+        const user = users.find(u => u.id === userId);
+        if (user && confirm(`Delete user "${user.username}"?`)) {
+            users = users.filter(u => u.id !== userId);
+            addActivity(`Deleted user: ${user.username}`, 'System');
+            renderUsersTable();
+            showToast(`User ${user.username} deleted.`);
+        }
+    };
+    
+    const addUser = (username, email, password, role) => {
+        if (!username || !email || !password) { alert('Please fill all required fields'); return false; }
+        if (!email.includes('@')) { alert('Valid email required'); return false; }
+        const newUser = { id: nextUserId++, username: username.trim(), email: email.trim(), role: role, createdDate: getFormattedDate() };
+        users.push(newUser);
+        addActivity(`Added new user: ${username} (${role})`, username);
+        renderUsersTable();
+        return true;
+    };
+    
+    const showToast = (msg) => {
+        const toast = document.createElement('div');
+        toast.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#1f2937;color:white;padding:12px 20px;border-radius:10px;font-size:13px;z-index:2000;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    };
+    
+    // Modal handling
+    const modal = document.getElementById('userModal');
+    const addUserBtn = document.getElementById('addUserBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+    const saveUserBtn = document.getElementById('saveUserBtn');
+    
+    const openModal = () => {
+        document.getElementById('userUsername').value = '';
+        document.getElementById('userEmail').value = '';
+        document.getElementById('userPassword').value = '';
+        document.getElementById('userRole').value = 'Analyst';
+        modal.classList.add('active');
+    };
+    const closeModal = () => modal.classList.remove('active');
+    const handleSaveUser = () => {
+        const username = document.getElementById('userUsername').value;
+        const email = document.getElementById('userEmail').value;
+        const password = document.getElementById('userPassword').value;
+        const role = document.getElementById('userRole').value;
+        if (addUser(username, email, password, role)) { closeModal(); showToast(`User "${username}" created.`); }
+    };
+    
+    if (addUserBtn) addUserBtn.addEventListener('click', openModal);
+    if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+    if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeModal);
+    if (saveUserBtn) saveUserBtn.addEventListener('click', handleSaveUser);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    
+    // ========== PROFILE DROPDOWN FIX ==========
+    const profileAvatar = document.getElementById('profileAvatar');
+    const profileDropdown = document.getElementById('profileDropdown');
+    const logoutDropdownBtn = document.getElementById('logoutDropdown');
+    const profileMenuItem = document.getElementById('profileMenuItem');
+    const settingsMenuItem = document.getElementById('settingsMenuItem');
+    
+    if (profileAvatar && profileDropdown) {
+        profileAvatar.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            profileDropdown.classList.toggle('show');
+        });
+        document.addEventListener('click', (event) => {
+            const isClickInside = profileAvatar.contains(event.target) || profileDropdown.contains(event.target);
+            if (!isClickInside && profileDropdown.classList.contains('show')) {
+                profileDropdown.classList.remove('show');
+            }
+        });
+        profileDropdown.addEventListener('click', (e) => e.stopPropagation());
+    }
+    
+    if (logoutDropdownBtn) logoutDropdownBtn.addEventListener('click', () => { alert("🔐 Session terminated securely."); profileDropdown.classList.remove('show'); });
+    if (profileMenuItem) profileMenuItem.addEventListener('click', () => { alert("👤 Security Analyst Profile\nRole: User Management Admin"); profileDropdown.classList.remove('show'); });
+    if (settingsMenuItem) settingsMenuItem.addEventListener('click', () => { alert("⚙️ Account Settings & Preferences"); profileDropdown.classList.remove('show'); });
+    document.getElementById('logoutNav')?.addEventListener('click', () => alert("Logout requested."));
+    
+    // Page navigation
+    const pages = {
+        dashboard: 'dashboardPage',
+        monitoring: 'monitoringPage', 
+        users: 'usersPage', 
+        reports: 'reportsPage'
+    };
+    
+    const navItems = document.querySelectorAll('.nav-item');
+    const pageIndicator = document.getElementById('pageIndicator');
+    
+    const switchPage = (pageId) => {
+        Object.values(pages).forEach(pageId => {
+            const pageElem = document.getElementById(pageId);
+            if (pageElem) pageElem.classList.remove('active-page');
+        });
+        const targetPageId = pages[pageId];
+        if (targetPageId) {
+            const activePage = document.getElementById(targetPageId);
+            if (activePage) activePage.classList.add('active-page');
+        }
+        navItems.forEach(nav => nav.classList.remove('active'));
+        const activeNav = Array.from(navItems).find(nav => nav.getAttribute('data-page') === pageId);
+        if (activeNav) activeNav.classList.add('active');
+        
+        if (pageId === 'dashboard') pageIndicator.innerText = '📊 Dashboard Overview';
+        else if (pageId === 'users') pageIndicator.innerText = '👥 User Management';
+        else if (pageId === 'monitoring') pageIndicator.innerText = '🛡️ Live Monitoring';
+        else pageIndicator.innerText = '📊 Reports & Analytics';
+    };
+    
+    navItems.forEach(nav => {
+        nav.addEventListener('click', () => {
+            const page = nav.getAttribute('data-page');
+            if (page && page !== 'logout') switchPage(page);
+        });
+    });
+    
+    document.getElementById('startDetectionBtn')?.addEventListener('click', () => showToast('Detection started (simulated)'));
+    document.getElementById('stopDetectionBtn')?.addEventListener('click', () => showToast('Detection stopped'));
+    
+    // Mobile sidebar
+    const sidebar = document.getElementById('sidebar');
+    const hamburger = document.getElementById('hamburgerBtn');
+    const overlay = document.getElementById('mobileOverlay');
+    function closeSidebar() { sidebar?.classList.remove('mobile-open'); overlay?.classList.remove('active'); }
+    if (hamburger && sidebar && overlay) {
+        hamburger.addEventListener('click', (e) => { e.stopPropagation(); sidebar.classList.toggle('mobile-open'); overlay.classList.toggle('active'); });
+        overlay.addEventListener('click', closeSidebar);
+        window.addEventListener('resize', () => { if (window.innerWidth > 768) closeSidebar(); });
+    }
+    const fullBtn = document.getElementById('fullscreenBtn');
+    const mainEl = document.querySelector('.main');
+    if (fullBtn && mainEl) fullBtn.addEventListener('click', () => { if (!document.fullscreenElement) mainEl.requestFullscreen().catch(e=>{}); else document.exitFullscreen(); });
+    
+    // Initial renders
+    renderUsersTable();
+    addActivity('System initialized', 'System');
+</script>
+</body>
+</html>

@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Smart Detection | Threat Dashboard</title>
+    <link rel="stylesheet" href="css/alerts.css">
+</head>
+<body>
+<div class="wrap">
+    <aside class="sidebar" id="sidebar">
+        <div class="logo-area">
+            <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg></div>
+            <div><div class="logo-text">Smart Detection</div><div class="logo-sub">Threat Console</div></div>
+        </div>
+        <nav class="nav">
+            <a href="/dashboard">
+                <div class="nav-item" data-view="dashboard">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+                    Dashboard 
+                </div>
+            </a>
+            <a href="/monitoring">
+                <div class="nav-item" data-view="monitoring">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 6h-7.59l3.29-3.29L16 2l-4 4-4-4-.71.71L10.59 6H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"/></svg>
+                    Monitoring
+                </div>
+            </a>
+            <a href="/alerts">
+                <div class="nav-item active" data-view="alerts">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.93 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+                    Alerts
+                </div>
+            </a>
+        </nav>
+    </aside>
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <div class="hamburger-icon" id="hamburgerBtn"><span></span><span></span><span></span></div>
+                <div class="fullscreen-icon" id="fullscreenBtn">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke="currentColor" fill="none"/>
+                    </svg>
+                </div>
+                <span style="font-size: 12px; background: #eef2ff; padding: 4px 12px; border-radius: 20px;" id="pageIndicator">🚨 Alerts & Response</span>
+            </div>
+            <div class="topbar-right">
+                <div class="profile-dropdown-container">
+                    <div class="topbar-avatar" id="profileAvatar">
+                        <svg class="avatar-svg" viewBox="0 0 24 24" fill="#4f46e5"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                    </div>
+                    <div class="dropdown-menu" id="profileDropdown">
+                        <div class="dropdown-divider"></div>
+                        <a href="/login">
+                        <div class="dropdown-item" id="logoutDropdown">🚪 Logout</div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="content" id="dynamicContent">
+            <!-- ALERTS PAGE -->
+            <div id="alertsPage" class="page active-page">
+                <div class="traffic-table-container">
+                    <div class="table-header">
+                        <h3>🚨 Confirmed Attacks <span style="font-size:12px; font-weight:normal;">(Real-time IDS Alerts)</span></h3>
+                        <div class="export-buttons">
+                            <button class="btn btn-export" id="exportCsvBtn">📄 Export CSV</button>
+                            <button class="btn btn-export" id="exportHtmlBtn">🌐 Export HTML</button>
+                            <button class="btn btn-refresh" id="refreshBtn">🔄 Refresh</button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="alertsTable">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Source IP</th>
+                                    <th>Attack Type</th>
+                                    <th>Scan Type</th>
+                                    <th>Severity</th>
+                                    <th>Details</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alertsTableBody">
+                                <tr class="empty-row"><td colspan="7">Loading alerts from IDS engine...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="stats-bar">
+                        <span>🔴 Total Alerts: <strong id="totalAlertsCount">0</strong></span>
+                        <span>⚠️ High Severity: <strong id="highSeverityCount">0</strong></span>
+                        <span>🟡 Medium Severity: <strong id="mediumSeverityCount">0</strong></span>
+                        <span>🔒 Blocked IPs: <strong id="blockedCount">0</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+        background: #f1f5f9;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    :root {
+        --primary: #4f46e5;
+        --primary-dark: #4338ca;
+        --primary-light: #eef2ff;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-400: #9ca3af;
+        --gray-500: #6b7280;
+        --gray-600: #4b5563;
+        --gray-700: #374151;
+        --gray-800: #1f2937;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --info: #3b82f6;
+    }
+
+    .wrap {
+        display: flex;
+        height: 100vh;
+        width: 100%;
+        background: #f8fafc;
+        overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: 270px;
+        min-width: 270px;
+        background: #ffffff;
+        border-right: 1px solid var(--gray-200);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        z-index: 30;
+    }
+
+    @media (max-width: 768px) {
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            transform: translateX(-100%);
+            z-index: 1000;
+        }
+        .sidebar.mobile-open { transform: translateX(0); }
+        .hamburger-icon { display: flex !important; }
+    }
+
+    @media (min-width: 769px) {
+        .hamburger-icon { display: none !important; }
+        .mobile-overlay { display: none !important; }
+    }
+
+    .logo-area {
+        padding: 22px 24px;
+        border-bottom: 1px solid var(--gray-100);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .logo-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .logo-icon svg { width: 24px; height: 24px; fill: white; }
+    .logo-text { font-size: 18px; font-weight: 700; color: var(--gray-800); }
+    .logo-sub { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+
+    .nav a { text-decoration: none; }
+    .nav { padding: 16px 0 24px; flex: 1; }
+    .nav-item {
+        display: flex; align-items: center; gap: 12px;
+        padding: 10px 24px; font-size: 14px; font-weight: 500;
+        color: var(--gray-600); cursor: pointer;
+        transition: all 0.15s;
+    }
+    .nav-item:hover { background: var(--primary-light); color: var(--primary); }
+    .nav-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+    .nav-icon { width: 20px; height: 20px; fill: currentColor; }
+
+    /* Main */
+    .main {
+        flex: 1; display: flex; flex-direction: column; min-width: 0;
+        background: #f8fafc;
+    }
+    .topbar {
+        background: white; border-bottom: 1px solid var(--gray-200);
+        padding: 0 28px; height: 68px;
+        display: flex; align-items: center; justify-content: space-between;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 24px; }
+    .hamburger-icon {
+        width: 26px; height: 20px; flex-direction: column;
+        justify-content: space-between; cursor: pointer;
+        display: none;
+    }
+    .hamburger-icon span {
+        display: block; height: 2.5px; background: var(--gray-700);
+        border-radius: 3px; width: 100%;
+    }
+    .fullscreen-icon { cursor: pointer; }
+
+    .profile-dropdown-container { position: relative; }
+    .topbar-avatar {
+        width: 42px; height: 42px; border-radius: 42px;
+        background: var(--primary-light); cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .dropdown-menu {
+        position: absolute; top: 52px; right: 0;
+        background: white; border-radius: 0.5rem;
+        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        width: 210px; border: 1px solid var(--gray-200);
+        display: none; z-index: 200;
+    }
+    .dropdown-menu.show { display: block; }
+    .dropdown-item {
+        padding: 12px 18px; font-size: 13px;
+        color: var(--gray-700); cursor: pointer;
+    }
+    .dropdown-item:hover { background: var(--gray-100); }
+
+    .content { flex: 1; padding: 28px 32px; overflow-y: auto; }
+
+    /* Alerts Table */
+    .traffic-table-container {
+        background: white;
+        border-radius: 0.75rem;
+        border: 1px solid var(--gray-200);
+        overflow: hidden;
+    }
+    .table-header {
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--gray-100);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .table-header h3 { font-size: 16px; font-weight: 700; color: var(--gray-800); }
+    .export-buttons { display: flex; gap: 10px; }
+    .table-wrapper { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+        text-align: left;
+        padding: 14px 16px;
+        background: var(--gray-50);
+        color: var(--gray-600);
+        font-weight: 600;
+        border-bottom: 1px solid var(--gray-200);
+    }
+    td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--gray-100);
+        color: var(--gray-700);
+    }
+    .stats-bar {
+        padding: 12px 20px;
+        background: var(--gray-50);
+        font-size: 12px;
+        border-top: 1px solid var(--gray-100);
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+    .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    .severity-high { background: #fee2e2; color: #b91c1c; }
+    .severity-medium { background: #fed7aa; color: #9a3412; }
+    .severity-low { background: #e0f2fe; color: #0369a1; }
+    .btn {
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s;
+    }
+    .btn-export { background: var(--primary); color: white; }
+    .btn-export:hover { background: var(--primary-dark); }
+    .btn-refresh { background: var(--info); color: white; }
+    .btn-refresh:hover { background: #2563eb; }
+    .action-btn {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+    }
+    .action-block { background: var(--danger); color: white; }
+    .action-unblock { background: var(--success); color: white; }
+    .empty-row td { text-align: center; padding: 40px; color: var(--gray-400); }
+    .mobile-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 999; }
+    .mobile-overlay.active { display: block; }
+</style>
+
+<script>
+    const API_BASE = '';
+    let alertsData = [];
+    let refreshInterval = null;
+
+    // DOM Elements
+    const alertsTableBody = document.getElementById('alertsTableBody');
+    const totalAlertsCount = document.getElementById('totalAlertsCount');
+    const highSeverityCount = document.getElementById('highSeverityCount');
+    const mediumSeverityCount = document.getElementById('mediumSeverityCount');
+    const blockedCountSpan = document.getElementById('blockedCount');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const exportHtmlBtn = document.getElementById('exportHtmlBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    // Fetch alerts from backend
+    async function fetchAlerts() {
+        try {
+            const response = await fetch(`${API_BASE}/api/alerts?limit=200`);
+            if (!response.ok) throw new Error('Failed to fetch alerts');
+            alertsData = await response.json();
+            renderAlertsTable();
+            updateStats();
+        } catch (error) {
+            console.error('Error fetching alerts:', error);
+            alertsTableBody.innerHTML = '<tr class="empty-row"><td colspan="7">Error loading alerts. Make sure the IDS is running.</td></tr>';
+        }
+    }
+
+    // Render alerts table
+    function renderAlertsTable() {
+        if (!alertsData || alertsData.length === 0) {
+            alertsTableBody.innerHTML = '<tr class="empty-row"><td colspan="7">No alerts detected yet. Start monitoring to see threats.</td></tr>';
+            return;
+        }
+
+        alertsTableBody.innerHTML = alertsData.slice().reverse().map(alert => {
+            const severity = alert.severity || 'MEDIUM';
+            const severityClass = `severity-${severity.toLowerCase()}`;
+            const scanType = alert.scan_type || alert.attack_type || 'Unknown';
+            const details = alert.details || 'No additional details';
+            const timestamp = new Date(alert.timestamp).toLocaleString();
+            
+            return `
+                <tr>
+                    <td style="white-space: nowrap;">${timestamp}</td>
+                    <td><code>${alert.source_ip || 'N/A'}</code></td>
+                    <td><strong>${alert.attack_type || 'Unknown'}</strong></td>
+                    <td><span class="badge ${severityClass}">${scanType}</span></td>
+                    <td><span class="badge ${severityClass}">${severity}</span></td>
+                    <td style="max-width: 300px; word-wrap: break-word;">${details}</td>
+                    <td>
+                        <button class="action-btn action-block" onclick="blockIP('${alert.source_ip}')">🔴 Block IP</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // Update statistics
+    function updateStats() {
+        const total = alertsData.length;
+        const high = alertsData.filter(a => (a.severity || '').toUpperCase() === 'HIGH').length;
+        const medium = alertsData.filter(a => (a.severity || '').toUpperCase() === 'MEDIUM').length;
+        
+        totalAlertsCount.textContent = total;
+        highSeverityCount.textContent = high;
+        mediumSeverityCount.textContent = medium;
+        
+        // Fetch blocked IPs count
+        fetchBlockedIPs();
+    }
+
+    // Fetch blocked IPs
+    async function fetchBlockedIPs() {
+        try {
+            const response = await fetch(`${API_BASE}/api/blocked-ips`);
+            if (response.ok) {
+                const data = await response.json();
+                blockedCountSpan.textContent = data.blocked_ips?.length || 0;
+            }
+        } catch (error) {
+            console.error('Error fetching blocked IPs:', error);
+        }
+    }
+
+    // Block IP function
+    window.blockIP = async function(ip) {
+        if (!confirm(`Are you sure you want to block IP: ${ip}?`)) return;
+        
+        try {
+            const response = await fetch(`${API_BASE}/api/block/ip/${ip}`, {
+                method: 'POST'
+            });
+            const result = await response.json();
+            if (response.ok) {
+                alert(`✅ ${result.message}`);
+                fetchAlerts(); // Refresh alerts
+                fetchBlockedIPs(); // Update blocked count
+            } else {
+                alert(`❌ Failed to block IP: ${result.detail || result.message}`);
+            }
+        } catch (error) {
+            console.error('Error blocking IP:', error);
+            alert('Error blocking IP. Make sure you have sudo privileges.');
+        }
+    };
+
+    // Export to CSV
+    async function exportToCSV() {
+        try {
+            const response = await fetch(`${API_BASE}/api/export/csv`);
+            if (response.ok) {
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `alerts_export_${Date.now()}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                a.remove();
+                alert('✅ CSV export completed!');
+            } else {
+                alert('Failed to export CSV');
+            }
+        } catch (error) {
+            console.error('Export error:', error);
+            alert('Error exporting CSV');
+        }
+    }
+
+    // Export to HTML
+    async function exportToHTML() {
+        try {
+            const response = await fetch(`${API_BASE}/api/export/html`);
+            if (response.ok) {
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `alert_report_${Date.now()}.html`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                a.remove();
+                alert('✅ HTML report exported!');
+            } else {
+                alert('Failed to export HTML');
+            }
+        } catch (error) {
+            console.error('Export error:', error);
+            alert('Error exporting HTML');
+        }
+    }
+
+    // Start auto-refresh
+    function startAutoRefresh() {
+        if (refreshInterval) clearInterval(refreshInterval);
+        refreshInterval = setInterval(() => {
+            fetchAlerts();
+        }, 5000); // Refresh every 5 seconds
+    }
+
+    // Logout function
+    function logout() {
+        if (confirm('Are you sure you want to logout?')) {
+            sessionStorage.removeItem('user_email');
+            window.location.href = '/login';
+        }
+    }
+
+    // Event listeners
+    exportCsvBtn.addEventListener('click', exportToCSV);
+    exportHtmlBtn.addEventListener('click', exportToHTML);
+    refreshBtn.addEventListener('click', () => {
+        fetchAlerts();
+        alert('Refreshing alerts...');
+    });
+
+    // Profile dropdown
+    (function initDropdown() {
+        const avatarBtn = document.getElementById('profileAvatar');
+        const dropMenu = document.getElementById('profileDropdown');
+        
+        if (avatarBtn && dropMenu) {
+            avatarBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropMenu.classList.toggle('show');
+            });
+            
+            document.addEventListener('click', function(event) {
+                const isClickInside = avatarBtn.contains(event.target) || dropMenu.contains(event.target);
+                if (!isClickInside && dropMenu.classList.contains('show')) {
+                    dropMenu.classList.remove('show');
+                }
+            });
+        }
+        
+        const logoutBtn = document.getElementById('logoutDropdown');
+        if (logoutBtn) logoutBtn.addEventListener('click', logout);
+        
+        const profileMenuItem = document.getElementById('profileMenuItem');
+        if (profileMenuItem) {
+            profileMenuItem.addEventListener('click', () => {
+                const email = sessionStorage.getItem('user_email') || 'admin@ids.com';
+                alert(`👤 User: ${email}\nRole: Security Analyst`);
+                dropMenu.classList.remove('show');
+            });
+        }
+        
+        const settingsMenuItem = document.getElementById('settingsMenuItem');
+        if (settingsMenuItem) {
+            settingsMenuItem.addEventListener('click', () => {
+                alert('⚙️ Settings page coming soon!');
+                dropMenu.classList.remove('show');
+            });
+        }
+    })();
+
+    // Mobile sidebar
+    const sidebar = document.getElementById('sidebar');
+    const hamburger = document.getElementById('hamburgerBtn');
+    const overlay = document.getElementById('mobileOverlay');
+    
+    function closeSidebar() {
+        sidebar?.classList.remove('mobile-open');
+        overlay?.classList.remove('active');
+    }
+    
+    if (hamburger && sidebar && overlay) {
+        hamburger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sidebar.classList.toggle('mobile-open');
+            overlay.classList.toggle('active');
+        });
+        overlay.addEventListener('click', closeSidebar);
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) closeSidebar();
+        });
+    }
+    
+    const fullBtn = document.getElementById('fullscreenBtn');
+    const mainEl = document.querySelector('.main');
+    if (fullBtn && mainEl) {
+        fullBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                mainEl.requestFullscreen().catch(e => console.log(e));
+            } else {
+                document.exitFullscreen();
+            }
+        });
+    }
+    
+    // Initialize
+    fetchAlerts();
+    startAutoRefresh();
+    fetchBlockedIPs();
+    
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', () => {
+        if (refreshInterval) clearInterval(refreshInterval);
+    });
+</script>
+</body>
+</html>

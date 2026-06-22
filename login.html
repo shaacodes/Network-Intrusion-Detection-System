@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<!---Coding By CoderGirl | www.codinglabweb.com--->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>Login & Registration Form | IDS Dashboard</title>
+  <!---Custom CSS File--->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <input type="checkbox" id="check">
+    <div class="login form">
+      <header>Login</header>
+      <form id="loginForm">
+        <input type="text" id="loginEmail" placeholder="Enter your email">
+        <input type="password" id="loginPassword" placeholder="Enter your password">
+        <a href="#" id="forgotPassword">Forgot password?</a>
+        <input type="button" class="button" value="Login" id="loginBtn">
+      </form>
+      <div class="signup">
+        <span class="signup">Don't have an account?
+         <label for="check">Signup</label>
+        </span>
+      </div>
+    </div>
+    <div class="registration form">
+      <header>Signup</header>
+      <form id="signupForm">
+        <input type="text" id="signupEmail" placeholder="Enter your email">
+        <input type="password" id="signupPassword" placeholder="Create a password">
+        <input type="password" id="signupConfirmPassword" placeholder="Confirm your password">
+        <input type="button" class="button" value="Signup" id="signupBtn">
+      </form>
+      <div class="signup">
+        <span class="signup">Already have an account?
+         <label for="check">Login</label>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    /* Add notification styles */
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 5px;
+      color: white;
+      font-weight: bold;
+      z-index: 1000;
+      animation: slideIn 0.3s ease-out;
+    }
+    
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    .notification.success {
+      background: #4caf50;
+    }
+    
+    .notification.error {
+      background: #f44336;
+    }
+    
+    .notification.info {
+      background: #2196f3;
+    }
+    
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+  </style>
+
+  <script>
+    // Show notification function
+    function showNotification(message, type = 'info') {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.remove();
+      }, 3000);
+    }
+    
+    // Get API URL (use relative path since same origin)
+    const API_URL = '';
+    
+    // Login functionality
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      
+      if (!email || !password) {
+        showNotification('Please enter both email and password', 'error');
+        return;
+      }
+      
+      // Show loading state
+      const loginBtn = document.getElementById('loginBtn');
+      loginBtn.value = 'Logging in...';
+      loginBtn.classList.add('loading');
+      
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ email, password })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          showNotification('Login successful! Redirecting...', 'success');
+          // Store user email in session storage
+          sessionStorage.setItem('user_email', email);
+          // Redirect to dashboard
+          setTimeout(() => {
+            window.location.href = '/dashboard';
+          }, 1000);
+        } else {
+          showNotification(data.detail || 'Invalid email or password', 'error');
+          // Reset loading state
+          loginBtn.value = 'Login';
+          loginBtn.classList.remove('loading');
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        showNotification('Network error. Please try again.', 'error');
+        loginBtn.value = 'Login';
+        loginBtn.classList.remove('loading');
+      }
+    });
+    
+    // Signup functionality
+    document.getElementById('signupBtn').addEventListener('click', async () => {
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const confirmPassword = document.getElementById('signupConfirmPassword').value;
+      
+      if (!email || !password || !confirmPassword) {
+        showNotification('Please fill in all fields', 'error');
+        return;
+      }
+      
+      if (password !== confirmPassword) {
+        showNotification('Passwords do not match', 'error');
+        return;
+      }
+      
+      if (password.length < 6) {
+        showNotification('Password must be at least 6 characters', 'error');
+        return;
+      }
+      
+      // Show loading state
+      const signupBtn = document.getElementById('signupBtn');
+      signupBtn.value = 'Creating account...';
+      signupBtn.classList.add('loading');
+      
+      try {
+        const response = await fetch('/api/signup', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ email, password })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          showNotification('Account created! Please login.', 'success');
+          // Switch to login form
+          document.getElementById('check').checked = false;
+          // Clear signup form
+          document.getElementById('signupEmail').value = '';
+          document.getElementById('signupPassword').value = '';
+          document.getElementById('signupConfirmPassword').value = '';
+          // Pre-fill login email
+          document.getElementById('loginEmail').value = email;
+        } else {
+          showNotification(data.detail || 'Signup failed', 'error');
+        }
+      } catch (error) {
+        console.error('Signup error:', error);
+        showNotification('Network error. Please try again.', 'error');
+      } finally {
+        signupBtn.value = 'Signup';
+        signupBtn.classList.remove('loading');
+      }
+    });
+    
+    // Enter key support for login
+    document.getElementById('loginPassword').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        document.getElementById('loginBtn').click();
+      }
+    });
+    
+    // Enter key support for signup
+    document.getElementById('signupConfirmPassword').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        document.getElementById('signupBtn').click();
+      }
+    });
+    
+    // Forgot password handler
+    document.getElementById('forgotPassword').addEventListener('click', (e) => {
+      e.preventDefault();
+      showNotification('Please contact administrator to reset password', 'info');
+    });
+    
+    // Check if already logged in (optional)
+    if (sessionStorage.getItem('user_email')) {
+      // Auto-redirect if already logged in (optional - uncomment if desired)
+      // window.location.href = '/dashboard';
+    }
+  </script>
+</body>
+</html>
